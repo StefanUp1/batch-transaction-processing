@@ -37,7 +37,7 @@ Zustand store, seed data, home table reads from store; sort state in store.
 
 ---
 
-## Phase 3 — Batch modal shell
+## Phase 3 — Batch modal shell ✅
 
 Dialog, stepper, wizard reducer, placeholder Step 2/3. Wire Batch Transfer button from home.
 

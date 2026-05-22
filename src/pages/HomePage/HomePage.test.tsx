@@ -16,7 +16,16 @@ describe("HomePage", () => {
       screen.getByRole("heading", { name: /batch transaction processing/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /batch transfer/i }),
+      screen.getByRole("button", { name: /^batch transfer$/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens batch transfer modal from the home button", async () => {
+    const user = userEvent.setup();
+    renderWithTheme(<HomePage />);
+    await user.click(screen.getByRole("button", { name: /^batch transfer$/i }));
+    expect(
+      screen.getByRole("dialog", { name: /batch transfer/i }),
     ).toBeInTheDocument();
   });
 
