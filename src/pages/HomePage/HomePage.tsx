@@ -1,27 +1,25 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import { mockSeedTransactions } from "@/data/mockSeedTransactions";
 import { TransactionTable } from "@/components/transactions/TransactionTable/TransactionTable";
-import {
-  sortTransactions,
-  toggleSortOrder,
-} from "@/lib/transactions/sortTransactions";
-import type { SortColumn, SortOrder } from "@/types/transaction";
+import { sortTransactions } from "@/lib/transactions/sortTransactions";
+import { useTransactionStore } from "@/store/useTransactionStore";
+import type { SortColumn } from "@/types/transaction";
 
 export function HomePage() {
-  const [sortBy, setSortBy] = useState<SortColumn>("transactionDate");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+  const transactions = useTransactionStore((s) => s.transactions);
+  const sortBy = useTransactionStore((s) => s.sortBy);
+  const sortOrder = useTransactionStore((s) => s.sortOrder);
+  const setSort = useTransactionStore((s) => s.setSort);
 
   const sortedTransactions = useMemo(
-    () => sortTransactions(mockSeedTransactions, sortBy, sortOrder),
-    [sortBy, sortOrder],
+    () => sortTransactions(transactions, sortBy, sortOrder),
+    [transactions, sortBy, sortOrder],
   );
 
   const handleSort = (column: SortColumn) => {
-    setSortOrder((prev) => toggleSortOrder(sortBy, column, prev));
-    setSortBy(column);
+    setSort(column);
   };
 
   return (

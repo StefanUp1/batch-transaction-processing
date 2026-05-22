@@ -21,7 +21,7 @@ Project runs locally; Node 24 pin; Vitest smoke test.
 
 ---
 
-## Phase 1 — Home page UI (mock data)
+## Phase 1 — Home page UI (mock data) ✅
 
 MUI theme, transaction table, status chips, sorting. **Static mock seed** (no Zustand). Batch Transfer button (no-op).
 
@@ -29,7 +29,7 @@ MUI theme, transaction table, status chips, sorting. **Static mock seed** (no Zu
 
 ---
 
-## Phase 2 — Transaction store + wire home
+## Phase 2 — Transaction store + wire home ✅
 
 Zustand store, seed data, home table reads from store; sort state in store.
 

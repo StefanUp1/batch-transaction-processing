@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { mockSeedTransactions } from "@/data/mockSeedTransactions";
+import { seedTransactions } from "@/data/seedTransactions";
 import { sortTransactions } from "@/lib/transactions/sortTransactions";
 import { renderWithTheme } from "@/test/renderWithTheme";
 import { TransactionTable } from "./TransactionTable";
@@ -13,7 +13,7 @@ function renderTable(
   const onSort = vi.fn();
   renderWithTheme(
     <TransactionTable
-      transactions={sortTransactions(mockSeedTransactions, sortBy, sortOrder)}
+      transactions={sortTransactions(seedTransactions, sortBy, sortOrder)}
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSort={onSort}

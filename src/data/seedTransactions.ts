@@ -1,6 +1,6 @@
 import type { Transaction } from "@/types/transaction";
 
-export const mockSeedTransactions: Transaction[] = [
+export const seedTransactions: Transaction[] = [
   {
     id: "seed-1",
     transactionDate: "2025-02-20",
