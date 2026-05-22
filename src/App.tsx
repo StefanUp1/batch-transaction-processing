@@ -1,8 +1,14 @@
+import { ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
+import { appTheme } from "@/theme";
+import { HomePage } from "@/pages/HomePage/HomePage";
+
 function App() {
   return (
-    <main>
-      <h1>Batch Transaction Processing</h1>
-    </main>
+    <ThemeProvider theme={appTheme}>
+      <CssBaseline />
+      <HomePage />
+    </ThemeProvider>
   );
 }
 
