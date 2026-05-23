@@ -96,8 +96,8 @@ Add validation **after** parsed data is visible. Pure `lib/validation/` + Step 2
 
 ---
 
-## Phase 9 — Virtualized home table + README
+## Phase 9 — Virtualized home table ✅
 
-1000+ rows, sorting; full README and manual QA checklist.
+1000+ rows, sorting; threshold > 100 rows swaps to virtualized variant.
 
-**Verify:** `npm test` · scroll + checklist
+**Verify:** `npm test` · `npm run dev` (scroll large lists, sort columns)

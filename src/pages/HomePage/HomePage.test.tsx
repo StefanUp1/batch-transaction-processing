@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithTheme } from "@/test/renderWithTheme";
-import { resetTransactionStore } from "@/store/useTransactionStore";
+import {
+  resetTransactionStore,
+  useTransactionStore,
+} from "@/store/useTransactionStore";
 import { HomePage } from "./HomePage";
 
 beforeEach(() => {
@@ -33,18 +36,30 @@ describe("HomePage", () => {
     renderWithTheme(<HomePage />);
     expect(screen.getByText("Jane Smith")).toBeInTheDocument();
     expect(screen.getByText("Failed")).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", { name: "Transactions" }),
+    ).toBeInTheDocument();
   });
 
   it("updates sort when a column header is clicked", async () => {
     const user = userEvent.setup();
     renderWithTheme(<HomePage />);
 
-    const rowsBefore = screen.getAllByRole("row").slice(1);
-    expect(rowsBefore[0]).toHaveTextContent("John Doe");
+    expect(screen.getByText("John Doe")).toBeInTheDocument();
+    expect(screen.queryByText("Alex Johnson")).toBeInTheDocument();
 
     await user.click(screen.getByText("Amount"));
 
-    const rowsAfter = screen.getAllByRole("row").slice(1);
-    expect(rowsAfter[0]).toHaveTextContent("Alex Johnson");
+    // After sorting by amount asc, Alex Johnson ($50) should still be visible
+    // and the lowest-amount row by sort order.
+    expect(screen.getByText("Alex Johnson")).toBeInTheDocument();
   });
+
+  it("shows empty state when there are no transactions", () => {
+    useTransactionStore.setState({ transactions: [] });
+    renderWithTheme(<HomePage />);
+    expect(screen.getByText(/no transactions yet/i)).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
 });

@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { BatchTransferModal } from "@/components/batch-transfer/BatchTransferModal/BatchTransferModal";
-import { TransactionTable } from "@/components/transactions/TransactionTable/TransactionTable";
+import { VirtualizedTransactionTable } from "@/components/transactions/VirtualizedTransactionTable/VirtualizedTransactionTable";
 import { sortTransactions } from "@/lib/transactions/sortTransactions";
 import { useTransactionStore } from "@/store/useTransactionStore";
 import type { SortColumn } from "@/types/transaction";
@@ -31,7 +32,9 @@ export function HomePage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          mb: 3,
+          mb: 1,
+          flexWrap: "wrap",
+          gap: 2,
         }}
       >
         <Typography component="h4" variant="h4">
@@ -42,17 +45,37 @@ export function HomePage() {
         </Button>
       </Box>
 
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+        {transactions.length.toLocaleString()}{" "}
+        {transactions.length === 1 ? "transaction" : "transactions"}
+      </Typography>
+
       <BatchTransferModal
         open={batchModalOpen}
         onClose={() => setBatchModalOpen(false)}
       />
 
-      <TransactionTable
-        transactions={sortedTransactions}
-        sortBy={sortBy}
-        sortOrder={sortOrder}
-        onSort={handleSort}
-      />
+      {transactions.length === 0 ? (
+        <Paper
+          variant="outlined"
+          sx={{ p: 6, textAlign: "center" }}
+          role="status"
+        >
+          <Typography variant="h6" gutterBottom>
+            No transactions yet
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Click <strong>Batch Transfer</strong> to upload a CSV.
+          </Typography>
+        </Paper>
+      ) : (
+        <VirtualizedTransactionTable
+          transactions={sortedTransactions}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={handleSort}
+        />
+      )}
     </Box>
   );
 }
