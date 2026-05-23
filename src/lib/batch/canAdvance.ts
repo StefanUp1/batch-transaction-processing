@@ -13,7 +13,12 @@ export function canAdvance(state: BatchWizardState): boolean {
     case 1:
       return isStep1Complete(state);
     case 2:
-      return state.parseError === null && state.parsedRows.length > 0;
+      return (
+        state.parseError === null &&
+        state.parsedRows.length > 0 &&
+        state.validatedRows.length === state.parsedRows.length &&
+        state.validatedRows.every((row) => row.isValid)
+      );
     case 3:
       return false;
   }

@@ -8,6 +8,7 @@ import Stepper from "@mui/material/Stepper";
 import { useBatchWizardReducer } from "@/hooks/useBatchWizardReducer/useBatchWizardReducer";
 import { canAdvance } from "@/lib/batch/canAdvance";
 import { parseBatchCsv } from "@/lib/csv/parseBatchCsv";
+import { validateAllRows } from "@/lib/validation/validateAllRows";
 import type { WizardStep } from "@/types/batchWizard";
 import { ReviewRecordsStep } from "../steps/ReviewRecordsStep/ReviewRecordsStep";
 import { SummaryStepPlaceholder } from "../steps/SummaryStepPlaceholder/SummaryStepPlaceholder";
@@ -42,10 +43,12 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
       setIsParsing(true);
       try {
         const { rows, fileError } = await parseBatchCsv(state.file);
+        const validatedRows = fileError ? [] : validateAllRows(rows);
         dispatch({
           type: "PARSE_COMPLETED",
           parsedRows: rows,
           parseError: fileError ?? null,
+          validatedRows,
         });
       } catch (err) {
         dispatch({
@@ -53,6 +56,7 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
           parsedRows: [],
           parseError:
             err instanceof Error ? err.message : "Failed to read CSV file",
+          validatedRows: [],
         });
       } finally {
         setIsParsing(false);
@@ -87,7 +91,7 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
           <ReviewRecordsStep
             batchTransferName={state.batchTransferName}
             fileName={state.fileName}
-            parsedRows={state.parsedRows}
+            validatedRows={state.validatedRows}
             parseError={state.parseError}
           />
         );

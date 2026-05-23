@@ -1,4 +1,4 @@
-import type { ParsedCsvRow } from "@/types/batchDomain";
+import type { ParsedCsvRow, ValidatedRow } from "@/types/batchDomain";
 
 export type WizardStep = 1 | 2 | 3;
 
@@ -10,6 +10,7 @@ export interface BatchWizardState {
   fileName: string;
   parsedRows: ParsedCsvRow[];
   parseError: string | null;
+  validatedRows: ValidatedRow[];
 }
 
 export type WizardAction =
@@ -21,5 +22,6 @@ export type WizardAction =
       type: "PARSE_COMPLETED";
       parsedRows: ParsedCsvRow[];
       parseError: string | null;
+      validatedRows: ValidatedRow[];
     }
   | { type: "RESET" };

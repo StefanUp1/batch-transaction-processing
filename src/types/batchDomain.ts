@@ -23,3 +23,18 @@ export interface ParseBatchCsvResult {
   rows: ParsedCsvRow[];
   fileError?: string;
 }
+
+export type RowField =
+  | "transactionDate"
+  | "accountNumber"
+  | "accountHolderName"
+  | "amount";
+
+export type FieldErrors = Partial<Record<RowField, string>>;
+
+export interface ValidatedRow {
+  rowIndex: number;
+  raw: Record<CsvHeader, string>;
+  errors: FieldErrors;
+  isValid: boolean;
+}

@@ -12,6 +12,7 @@ const baseState: BatchWizardState = {
   fileName: "batch.csv",
   parsedRows: [],
   parseError: null,
+  validatedRows: [],
 };
 
 describe("canAdvance", () => {
@@ -25,40 +26,48 @@ describe("canAdvance", () => {
     expect(canAdvance({ ...baseState, file: null })).toBe(false);
   });
 
-  it("step 2: true only when there is at least one parsed row and no file error", () => {
+  it("step 2: true only when parse succeeded and every validated row is valid", () => {
     const onStep2: BatchWizardState = { ...baseState, step: 2 };
 
     expect(canAdvance(onStep2)).toBe(false);
+
+    const validRow = {
+      rowIndex: 1,
+      raw: {
+        "Transaction Date": "2025-02-20",
+        "Account Number": "000-123456789-01",
+        "Account Holder Name": "John Doe",
+        Amount: "100",
+      },
+    } as const;
+
     expect(
       canAdvance({
         ...onStep2,
-        parsedRows: [
+        parsedRows: [validRow],
+        validatedRows: [{ ...validRow, errors: {}, isValid: true }],
+      }),
+    ).toBe(true);
+
+    expect(
+      canAdvance({
+        ...onStep2,
+        parsedRows: [validRow],
+        validatedRows: [
           {
-            rowIndex: 1,
-            raw: {
-              "Transaction Date": "2025-02-20",
-              "Account Number": "000-123456789-01",
-              "Account Holder Name": "John Doe",
-              Amount: "100",
-            },
+            ...validRow,
+            errors: { transactionDate: "Must be a valid date in YYYY-MM-DD format" },
+            isValid: false,
           },
         ],
       }),
-    ).toBe(true);
+    ).toBe(false);
+
     expect(
       canAdvance({
         ...onStep2,
-        parsedRows: [
-          {
-            rowIndex: 1,
-            raw: {
-              "Transaction Date": "x",
-              "Account Number": "x",
-              "Account Holder Name": "x",
-              Amount: "x",
-            },
-          },
-        ],
+        parsedRows: [validRow],
+        validatedRows: [],
         parseError: "Missing required columns",
       }),
     ).toBe(false);

@@ -14,28 +14,31 @@ describe("batchWizardReducer", () => {
       fileName: "",
       parsedRows: [],
       parseError: null,
+      validatedRows: [],
     });
   });
 
-  it("PARSE_COMPLETED stores rows, clears errors, and advances to step 2", () => {
+  it("PARSE_COMPLETED stores rows + validated rows, clears errors, and advances to step 2", () => {
+    const parsedRow = {
+      rowIndex: 1,
+      raw: {
+        "Transaction Date": "2025-02-20",
+        "Account Number": "000-123456789-01",
+        "Account Holder Name": "John Doe",
+        Amount: "100",
+      },
+    } as const;
     const state = batchWizardReducer(initialBatchWizardState, {
       type: "PARSE_COMPLETED",
-      parsedRows: [
-        {
-          rowIndex: 1,
-          raw: {
-            "Transaction Date": "2025-02-20",
-            "Account Number": "000-123456789-01",
-            "Account Holder Name": "John Doe",
-            Amount: "100",
-          },
-        },
-      ],
+      parsedRows: [parsedRow],
       parseError: null,
+      validatedRows: [{ ...parsedRow, errors: {}, isValid: true }],
     });
     expect(state.step).toBe(2);
     expect(state.parsedRows).toHaveLength(1);
     expect(state.parseError).toBeNull();
+    expect(state.validatedRows).toHaveLength(1);
+    expect(state.validatedRows[0].isValid).toBe(true);
   });
 
   it("PARSE_COMPLETED with a file error still advances to step 2 so the error is visible", () => {
@@ -43,27 +46,29 @@ describe("batchWizardReducer", () => {
       type: "PARSE_COMPLETED",
       parsedRows: [],
       parseError: "Missing required columns: Amount",
+      validatedRows: [],
     });
     expect(state.step).toBe(2);
     expect(state.parsedRows).toEqual([]);
     expect(state.parseError).toBe("Missing required columns: Amount");
+    expect(state.validatedRows).toEqual([]);
   });
 
   it("SET_FILE clears previous parse results", () => {
+    const parsedRow = {
+      rowIndex: 1,
+      raw: {
+        "Transaction Date": "2025-02-20",
+        "Account Number": "000-123456789-01",
+        "Account Holder Name": "John",
+        Amount: "1",
+      },
+    } as const;
     let state = batchWizardReducer(initialBatchWizardState, {
       type: "PARSE_COMPLETED",
-      parsedRows: [
-        {
-          rowIndex: 1,
-          raw: {
-            "Transaction Date": "2025-02-20",
-            "Account Number": "000-123456789-01",
-            "Account Holder Name": "John",
-            Amount: "1",
-          },
-        },
-      ],
+      parsedRows: [parsedRow],
       parseError: null,
+      validatedRows: [{ ...parsedRow, errors: {}, isValid: true }],
     });
     const file = new File(["a"], "new.csv", { type: "text/csv" });
     state = batchWizardReducer(state, {
@@ -73,6 +78,7 @@ describe("batchWizardReducer", () => {
     });
     expect(state.parsedRows).toEqual([]);
     expect(state.parseError).toBeNull();
+    expect(state.validatedRows).toEqual([]);
   });
 
   it("SET_STEP advances and goes back without clearing fields", () => {

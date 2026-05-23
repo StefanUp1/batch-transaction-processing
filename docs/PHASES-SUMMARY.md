@@ -78,9 +78,9 @@ Wire **parse only** on Step 1 → 2. Review table shows **all parsed rows** (raw
 
 ---
 
-## Phase 7 — Row validation (lib + Step 2 UX)
+## Phase 7 — Row validation (lib + Step 2 UX) ✅
 
-Add validation **after** parsed data is visible. Pure `lib/validation/` (✅ already implemented) + Step 2 updates.
+Add validation **after** parsed data is visible. Pure `lib/validation/` + Step 2 updates.
 
 **Deliverables:** Run `validateAllRows` on Step 1→2 (or on enter Step 2); error highlights; footer “X of Y rows valid”; **block Step 2→3** until all rows valid
 

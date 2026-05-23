@@ -58,7 +58,7 @@ describe("BatchTransferModal", () => {
     expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
   });
 
-  it("shows parsed rows on step 2 and allows Next without row validation", async () => {
+  it("shows row errors on step 2 and blocks Next when any row is invalid", async () => {
     const user = userEvent.setup();
     renderWithTheme(<BatchTransferModal open onClose={() => {}} />);
 
@@ -66,7 +66,8 @@ describe("BatchTransferModal", () => {
       batchName: "March Payroll",
       fileName: "batch.csv",
       fileContent: `Transaction Date,Account Number,Account Holder Name,Amount
-2025/02/21,000-123456789-01,John Doe,100.00`,
+2025/02/21,000-123456789-01,John Doe,100.00
+2025-01-15,000-987654321-02,Jane Smith,250.50`,
     });
 
     await user.click(screen.getByRole("button", { name: /next/i }));
@@ -74,13 +75,9 @@ describe("BatchTransferModal", () => {
     const table = screen.getByRole("table", { name: /uploaded records/i });
     expect(within(table).getByText("John Doe")).toBeInTheDocument();
     expect(within(table).getByText("2025/02/21")).toBeInTheDocument();
-    expect(screen.getByText(/1 record\b/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /next/i })).toBeEnabled();
-
-    await user.click(screen.getByRole("button", { name: /next/i }));
-    expect(
-      screen.getByText(/batch summary and submit confirmation/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/2 records\b/i)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/1 of 2 rows valid/i);
+    expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
   });
 
   it("navigates through steps when step 1 is complete", async () => {
