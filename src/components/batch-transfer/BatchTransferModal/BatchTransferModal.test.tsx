@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithTheme } from "@/test/renderWithTheme";
 import { fillTransferDetailsStep } from "@/test/fillTransferDetailsStep";
@@ -42,7 +42,7 @@ describe("BatchTransferModal", () => {
     expect(nextButton).toBeEnabled();
   });
 
-  it("allows Next on step 1 with any CSV file and shows upload stub on step 2", async () => {
+  it("shows a parse error on step 2 when CSV headers are invalid", async () => {
     const user = userEvent.setup();
     renderWithTheme(<BatchTransferModal open onClose={() => {}} />);
 
@@ -53,10 +53,34 @@ describe("BatchTransferModal", () => {
     });
 
     await user.click(screen.getByRole("button", { name: /next/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/missing required columns/i);
+    expect(screen.queryByRole("table", { name: /uploaded records/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
+  });
+
+  it("shows parsed rows on step 2 and allows Next without row validation", async () => {
+    const user = userEvent.setup();
+    renderWithTheme(<BatchTransferModal open onClose={() => {}} />);
+
+    await fillTransferDetailsStep(user, {
+      batchName: "March Payroll",
+      fileName: "batch.csv",
+      fileContent: `Transaction Date,Account Number,Account Holder Name,Amount
+2025/02/21,000-123456789-01,John Doe,100.00`,
+    });
+
+    await user.click(screen.getByRole("button", { name: /next/i }));
+
+    const table = screen.getByRole("table", { name: /uploaded records/i });
+    expect(within(table).getByText("John Doe")).toBeInTheDocument();
+    expect(within(table).getByText("2025/02/21")).toBeInTheDocument();
+    expect(screen.getByText(/1 record\b/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /next/i })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /next/i }));
     expect(
-      screen.getByText(/upload complete for "March Payroll"/i),
+      screen.getByText(/batch summary and submit confirmation/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/invalid-rows\.csv/i)).toBeInTheDocument();
   });
 
   it("navigates through steps when step 1 is complete", async () => {
@@ -65,7 +89,8 @@ describe("BatchTransferModal", () => {
 
     await fillTransferDetailsStep(user);
     await user.click(screen.getByRole("button", { name: /next/i }));
-    expect(screen.getByText(/upload complete/i)).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: /uploaded records/i })).toBeInTheDocument();
+    expect(screen.getByText("John Doe")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /next/i }));
     expect(
@@ -74,7 +99,7 @@ describe("BatchTransferModal", () => {
     expect(screen.getByRole("button", { name: /submit/i })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: /back/i }));
-    expect(screen.getByText(/upload complete/i)).toBeInTheDocument();
+    expect(screen.getByText("Jane Smith")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /back/i }));
     expect(

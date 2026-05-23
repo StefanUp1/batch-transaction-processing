@@ -10,6 +10,8 @@ export const initialBatchWizardState: BatchWizardState = {
   approver: "",
   file: null,
   fileName: "",
+  parsedRows: [],
+  parseError: null,
 };
 
 export function batchWizardReducer(
@@ -24,7 +26,20 @@ export function batchWizardReducer(
     case "SET_APPROVER":
       return { ...state, approver: action.value };
     case "SET_FILE":
-      return { ...state, file: action.file, fileName: action.fileName };
+      return {
+        ...state,
+        file: action.file,
+        fileName: action.fileName,
+        parsedRows: [],
+        parseError: null,
+      };
+    case "PARSE_COMPLETED":
+      return {
+        ...state,
+        step: 2,
+        parsedRows: action.parsedRows,
+        parseError: action.parseError,
+      };
     case "RESET":
       return initialBatchWizardState;
     default:

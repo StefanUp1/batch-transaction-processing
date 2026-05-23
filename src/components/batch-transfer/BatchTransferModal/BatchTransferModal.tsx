@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -5,12 +6,13 @@ import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
 import Stepper from "@mui/material/Stepper";
 import { useBatchWizardReducer } from "@/hooks/useBatchWizardReducer/useBatchWizardReducer";
+import { canAdvance } from "@/lib/batch/canAdvance";
+import { parseBatchCsv } from "@/lib/csv/parseBatchCsv";
 import type { WizardStep } from "@/types/batchWizard";
-import { isStep1Complete } from "@/lib/batch/isStep1Complete";
-import { WizardActions } from "../WizardActions/WizardActions";
-import { ReviewRecordsStepPlaceholder } from "../steps/ReviewRecordsStepPlaceholder/ReviewRecordsStepPlaceholder";
+import { ReviewRecordsStep } from "../steps/ReviewRecordsStep/ReviewRecordsStep";
 import { SummaryStepPlaceholder } from "../steps/SummaryStepPlaceholder/SummaryStepPlaceholder";
 import { TransferDetailsStep } from "../steps/TransferDetailsStep/TransferDetailsStep";
+import { WizardActions } from "../WizardActions/WizardActions";
 
 const STEPS = ["Transfer Details", "Review Records", "Summary"] as const;
 
@@ -21,19 +23,43 @@ interface BatchTransferModalProps {
 
 export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
   const { state, dispatch } = useBatchWizardReducer();
+  const [isParsing, setIsParsing] = useState(false);
 
-  const step1Complete = isStep1Complete(state);
-  const isNextDisabled = state.step === 1 && !step1Complete;
+  const isNextDisabled = !canAdvance(state) || isParsing;
 
   const handleClose = () => {
     dispatch({ type: "RESET" });
+    setIsParsing(false);
     onClose();
   };
 
-  const handleNext = () => {
-    if (state.step === 1 && !step1Complete) {
+  const handleNext = async () => {
+    if (state.step === 1) {
+      if (!canAdvance(state) || !state.file || isParsing) {
+        return;
+      }
+
+      setIsParsing(true);
+      try {
+        const { rows, fileError } = await parseBatchCsv(state.file);
+        dispatch({
+          type: "PARSE_COMPLETED",
+          parsedRows: rows,
+          parseError: fileError ?? null,
+        });
+      } catch (err) {
+        dispatch({
+          type: "PARSE_COMPLETED",
+          parsedRows: [],
+          parseError:
+            err instanceof Error ? err.message : "Failed to read CSV file",
+        });
+      } finally {
+        setIsParsing(false);
+      }
       return;
     }
+
     if (state.step < 3) {
       dispatch({ type: "SET_STEP", step: (state.step + 1) as WizardStep });
     }
@@ -58,9 +84,11 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
         );
       case 2:
         return (
-          <ReviewRecordsStepPlaceholder
+          <ReviewRecordsStep
             batchTransferName={state.batchTransferName}
             fileName={state.fileName}
+            parsedRows={state.parsedRows}
+            parseError={state.parseError}
           />
         );
       case 3:

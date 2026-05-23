@@ -12,7 +12,67 @@ describe("batchWizardReducer", () => {
       approver: "",
       file: null,
       fileName: "",
+      parsedRows: [],
+      parseError: null,
     });
+  });
+
+  it("PARSE_COMPLETED stores rows, clears errors, and advances to step 2", () => {
+    const state = batchWizardReducer(initialBatchWizardState, {
+      type: "PARSE_COMPLETED",
+      parsedRows: [
+        {
+          rowIndex: 1,
+          raw: {
+            "Transaction Date": "2025-02-20",
+            "Account Number": "000-123456789-01",
+            "Account Holder Name": "John Doe",
+            Amount: "100",
+          },
+        },
+      ],
+      parseError: null,
+    });
+    expect(state.step).toBe(2);
+    expect(state.parsedRows).toHaveLength(1);
+    expect(state.parseError).toBeNull();
+  });
+
+  it("PARSE_COMPLETED with a file error still advances to step 2 so the error is visible", () => {
+    const state = batchWizardReducer(initialBatchWizardState, {
+      type: "PARSE_COMPLETED",
+      parsedRows: [],
+      parseError: "Missing required columns: Amount",
+    });
+    expect(state.step).toBe(2);
+    expect(state.parsedRows).toEqual([]);
+    expect(state.parseError).toBe("Missing required columns: Amount");
+  });
+
+  it("SET_FILE clears previous parse results", () => {
+    let state = batchWizardReducer(initialBatchWizardState, {
+      type: "PARSE_COMPLETED",
+      parsedRows: [
+        {
+          rowIndex: 1,
+          raw: {
+            "Transaction Date": "2025-02-20",
+            "Account Number": "000-123456789-01",
+            "Account Holder Name": "John",
+            Amount: "1",
+          },
+        },
+      ],
+      parseError: null,
+    });
+    const file = new File(["a"], "new.csv", { type: "text/csv" });
+    state = batchWizardReducer(state, {
+      type: "SET_FILE",
+      file,
+      fileName: "new.csv",
+    });
+    expect(state.parsedRows).toEqual([]);
+    expect(state.parseError).toBeNull();
   });
 
   it("SET_STEP advances and goes back without clearing fields", () => {

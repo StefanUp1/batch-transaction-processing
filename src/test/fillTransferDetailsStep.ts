@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
+import { VALID_CSV } from "@/test/fixtures/validCsv";
 
 export async function fillTransferDetailsStep(
   user: UserEvent,
@@ -7,7 +8,7 @@ export async function fillTransferDetailsStep(
     batchName = "Q1 Payroll",
     approver = "Alice Chen",
     fileName = "batch.csv",
-    fileContent = "Transaction Date,Account Number\n",
+    fileContent = VALID_CSV,
   } = {},
 ) {
   await user.type(

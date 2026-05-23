@@ -55,23 +55,24 @@ Transfer details form (name, file, approver). Step 1 → Next checks form only (
 
 ---
 
-## Phase 5 — CSV parsing
+## Phase 5 — CSV parsing ✅
 
-Papa Parse: file → rows, header normalization, file-level errors. Pure `src/lib/csv/`. **Not wired to the modal yet** (Phase 6).
-
-**Deliverables:** `parseBatchCsv`, `parseBatchCsvText`, fixtures
+Papa Parse: file → rows, header normalization, file-level errors. Pure `src/lib/csv/`.
 
 **Verify:** `npm test -- src/lib/csv`
 
 ---
 
-## Phase 6 — Display parsed data (Step 2)
+## Phase 6 — Display parsed data (Step 2) ✅
 
 Wire **parse only** on Step 1 → 2. Review table shows **all parsed rows** (raw cell values). No field validation yet.
 
-**Deliverables:** `ReviewRecordsStep`, wizard state for `parsedRows` / `parseError`, replace Step 2 stub
+**Not in this phase:**
 
-**Not in this phase:** `validateAllRows`, red cells, “X of Y valid”, Step 2→3 validity gate
+- `validateAllRows`
+- Red cells on invalid fields
+- “X of Y valid” footer
+- Step 2 → 3 blocked by invalid row values
 
 **Verify:** `npm test` · `npm run dev` (upload CSV → see rows in table)
 
