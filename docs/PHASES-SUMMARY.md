@@ -9,7 +9,9 @@ Short overview of each implementation phase.
 
 **Workflow:** Complete one phase → run its tests → approve → start the next phase.
 
-**Build order:** Home UI (mock) → store → modal (through Step 1) → **domain layer** → Step 2/3 → virtualize → README.
+**Build order:** Home UI → store → modal (Step 1) → **parse CSV** → **display rows** → **validate rows** → summary + submit → virtualize.
+
+**Step 2 rollout:** First show parsed data as-is → then add field validation and the Step 2→3 gate.
 
 ---
 
@@ -53,31 +55,47 @@ Transfer details form (name, file, approver). Step 1 → Next checks form only (
 
 ---
 
-## Phase 5 — Domain layer
+## Phase 5 — CSV parsing
 
-CSV parsing, validation, batch summary — pure `lib/`. **No Papa Parse / Zod before this phase.**
+Papa Parse: file → rows, header normalization, file-level errors. Pure `src/lib/csv/`. **Not wired to the modal yet** (Phase 6).
 
-**Verify:** `npm test -- src/lib`
+**Deliverables:** `parseBatchCsv`, `parseBatchCsvText`, fixtures
 
----
-
-## Phase 6 — Step 2 review + validation
-
-Wire domain into wizard: parse on Step 1→2, review table, error highlights; block Step 2→3 until valid.
-
-**Verify:** `npm test` · validation CSV in browser
+**Verify:** `npm test -- src/lib/csv`
 
 ---
 
-## Phase 7 — Step 3 summary + submit
+## Phase 6 — Display parsed data (Step 2)
 
-Summary stats; submit → pending rows on home.
+Wire **parse only** on Step 1 → 2. Review table shows **all parsed rows** (raw cell values). No field validation yet.
 
-**Verify:** `npm test` · happy path in browser
+**Deliverables:** `ReviewRecordsStep`, wizard state for `parsedRows` / `parseError`, replace Step 2 stub
+
+**Not in this phase:** `validateAllRows`, red cells, “X of Y valid”, Step 2→3 validity gate
+
+**Verify:** `npm test` · `npm run dev` (upload CSV → see rows in table)
 
 ---
 
-## Phase 8 — Virtualized home table + README
+## Phase 7 — Row validation (lib + Step 2 UX)
+
+Add validation **after** parsed data is visible. Pure `lib/validation/` (✅ already implemented) + Step 2 updates.
+
+**Deliverables:** Run `validateAllRows` on Step 1→2 (or on enter Step 2); error highlights; footer “X of Y rows valid”; **block Step 2→3** until all rows valid
+
+**Verify:** `npm test -- src/lib/validation` · `npm test` · validation sample CSV in browser
+
+---
+
+## Phase 8 — Batch summary + Step 3 + submit
+
+`computeBatchSummary` + `SummaryStep` + Submit → pending rows on home.
+
+**Verify:** `npm test -- src/lib/batch` · `npm run dev` (happy path)
+
+---
+
+## Phase 9 — Virtualized home table + README
 
 1000+ rows, sorting; full README and manual QA checklist.
 

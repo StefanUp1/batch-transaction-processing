@@ -5,7 +5,7 @@ Full specification, architecture, and phased deliverables for this take-home.
 | Doc | Use when |
 |-----|----------|
 | [INSTRUCTIONS.md](./INSTRUCTIONS.md) | Setup, commands, day-to-day workflow |
-| [PHASES-SUMMARY.md](./PHASES-SUMMARY.md) | Quick phase checklist (0–8) |
+| [PHASES-SUMMARY.md](./PHASES-SUMMARY.md) | Quick phase checklist (0–9) |
 
 *Source: planning session; Cursor copy may also exist at `~/.cursor/plans/batch_transfer_app_ef1b3665.plan.md`.*
 
@@ -35,12 +35,13 @@ Each phase delivers **one logical unit** that runs and tests independently. **Do
 | Persistence   | In-memory (or file-based)                                 | Zustand store; optional `localStorage` hydrate for refresh — not required       |
 | Quality       | Modular code + unit tests                                 | Pure validation/parsing modules tested heavily                                  |
 
-**Validation UX (aligned with spec Step 2):**
+**Validation UX (aligned with spec Step 2 — built in two UI phases):**
 
 - **Step 1 → Next:** Form gate only (batch name, file selected, approver). User can proceed even if CSV rows will fail validation.
-- **Entering Step 2:** Parse file → validate every row → render **all** rows in table; invalid fields/rows **highlighted** (red cell, icon, tooltip).
-- **Step 2 → Next:** Disabled until every row passes (invalid data cannot reach Step 3 / summary).
-- **File-level parse failure** (wrong headers, empty file, unreadable): show error on Step 2 (banner + no rows or partial), not a silent Step 1 block — unless file is missing (Step 1 still requires a file).
+- **Phase 6 — Entering Step 2:** Parse file only → render **all** rows in table (raw values). No field highlights yet. Step 2 → 3 allowed when parse succeeded (rows on screen).
+- **Phase 7 — Same Step 2 screen:** Run row validation → invalid fields **highlighted** (red cell, icon, tooltip); footer “X of Y rows valid”.
+- **Step 2 → Next (after Phase 7):** Disabled until every row passes (invalid data cannot reach Step 3 / summary).
+- **File-level parse failure** (wrong headers, empty file, unreadable): show error on Step 2 (banner + no rows), not a silent Step 1 block — unless file is missing (Step 1 still requires a file).
 
 **Home `failed` status** ≠ CSV validation errors (those stay in Step 2 review table only).
 
@@ -287,7 +288,8 @@ interface BatchWizardState {
 }
 ```
 
-- **Step 1 → 2:** Require name, file, approver only; on transition parse CSV + validate + store `validatedRows` (row errors do not block this step)
+- **Step 1 → 2 (Phase 6):** Require name, file, approver; parse CSV → store `parsedRows` (no row validation yet)
+- **Step 2 (Phase 7):** `validateAllRows(parsedRows)` → store `validatedRows`; row errors do not block entering Step 2, only Step 2 → 3
 - **Step 2 → 3:** `validatedRows.every(row => isValid)` else disable Next
 - **Back:** Only changes `step`; does not clear form fields
 - **Submit (Step 3):** Map valid rows → new `Transaction`s with `status: 'pending'`, push to store, close modal, reset wizard
@@ -328,7 +330,7 @@ interface BatchWizardState {
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | **Seed data**                                                     | Mix of `pending`, `settled`, `failed`                                                                     | Failed rows include `errorMessage` for tooltip demo                               |
 | **Batch Submit (Step 3)**                                         | All new rows → `pending`                                                                                  | Only after successful wizard                                                      |
-| **Optional demo (Phase 8 or 6):** `simulateProcessing()` in store | After submit, `setTimeout` 2s: each new pending → `settled` if amount < 10_000 else `failed` with message | **Documented fake rule** in README; easy to test; shows lifecycle without backend |
+| **Optional demo (Phase 9 or 8):** `simulateProcessing()` in store | After submit, `setTimeout` 2s: each new pending → `settled` if amount < 10_000 else `failed` with message | **Documented fake rule** in README; easy to test; shows lifecycle without backend |
 
 **Not building:** real async polling, webhooks, infinite retry, or complex state machines.
 
@@ -402,14 +404,16 @@ src/
 
 ## Phased implementation (testable units, approval-gated)
 
-**Order (updated):** Home UI (mock) → store → modal shell → Step 1 → **domain layer (Phase 5)** → Step 2/3 → virtualize + README.
+**Order (updated):** Home UI (mock) → store → modal shell → Step 1 → **CSV parse (5)** → **display rows (6)** → **validate rows (7)** → **summary + submit (8)** → virtualize + README (9).
 
 | Rationale | Detail |
 |-----------|--------|
 | UI first | Home + modal visible early without CSV libraries |
 | Store before modal | Home table uses real state before batch flow |
-| Domain after Phase 4 | Parse/validate/summary only when Step 2/3 need them — Step 1 is form-only until then |
-| Step 2/6 wires domain | `parseBatchCsv` + `validateAllRows` on Step 1 → 2 transition |
+| Parse before display | Step 2 table needs `parsedRows` from `parseBatchCsv` |
+| Display before validate | User sees uploaded data first; validation UX is a separate increment |
+| Phase 7 adds the gate | Step 2 → 3 blocked only after field validation ships |
+| Summary with submit | `computeBatchSummary` ships with Step 3 UI — stats and submit use validated rows |
 
 ```mermaid
 flowchart LR
@@ -417,10 +421,26 @@ flowchart LR
   P1 --> P2[Phase2_Store]
   P2 --> P3[Phase3_ModalShell]
   P3 --> P4[Phase4_Step1]
-  P4 --> P5[Phase5_Domain]
-  P5 --> P6[Phase6_Step2]
-  P6 --> P7[Phase7_Step3_Submit]
-  P7 --> P8[Phase8_Virtualize_README]
+  P4 --> P5[Phase5_CsvParse]
+  P5 --> P6[Phase6_DisplayRows]
+  P6 --> P7[Phase7_Validation]
+  P7 --> P8[Phase8_Summary_Submit]
+  P8 --> P9[Phase9_Virtualize_README]
+```
+
+```mermaid
+sequenceDiagram
+  participant S1 as Step1_Upload
+  participant Parse as parseBatchCsv
+  participant S2 as Step2_ReviewTable
+  participant Val as validateAllRows
+
+  S1->>Parse: Phase6 on Next
+  Parse->>S2: parsedRows render all rows
+  Note over S2: Phase6 no red cells
+  S2->>Val: Phase7 validate
+  Val->>S2: highlights plus X of Y valid
+  Note over S2: Phase7 block Next until all valid
 ```
 
 ---
@@ -440,7 +460,7 @@ flowchart LR
   - `.nvmrc` → `20` (auto-switch for `nvm`, `fnm`, `nvm-windows`)
   - `.npmrc` → `engine-strict=true` (npm **fails** `install` if Node mismatch)
   - `scripts/check-node.js` + `"preinstall": "node scripts/check-node.js"` — clear error message with required vs actual version (works even if `.npmrc` ignored)
-  - `README.md` (minimal in Phase 0, expanded Phase 8) — “Requires Node 20.x; use `nvm use`”
+  - `README.md` (minimal in Phase 0, expanded Phase 9) — “Requires Node 24.x; use `nvm use`”
 
 **Optional (document only, not required):** Volta in `package.json` (`"volta": { "node": "20.11.1" }`) if reviewer uses Volta.
 
@@ -591,7 +611,7 @@ npm run dev   # open modal, click through placeholder steps
 - Step 1 guards on `WizardActions`
 - Replace Step 2 placeholder with empty state or “upload complete” stub until Phase 6
 
-**Not in this phase:** `parseBatchCsv`, `validateAllRows` (Phase 5–6).
+**Not in this phase:** `parseBatchCsv` (Phase 5–6); `validateAllRows` (Phase 7).
 
 **Tests**
 
@@ -605,88 +625,133 @@ npm test
 npm run dev   # fill Step 1, advance to stub Step 2
 ```
 
-**Approval checkpoint:** Phase 4 approved → Phase 5 (domain).
+**Approval checkpoint:** Phase 4 approved → Phase 5 (CSV parsing).
 
 ---
 
-### Phase 5 — Domain layer (CSV + validation + summary)
+### Phase 5 — CSV parsing
 
-**Logical unit:** Parse and validate CSV; compute batch summary — **pure `lib/`**, no new UI.
+**Logical unit:** Parse uploaded CSV into normalized rows — **pure `lib/csv/`**, no validation or UI.
 
 **Deliverables**
 
-- `src/lib/csv/parseBatchCsv.ts`
-- `src/lib/validation/transaction.ts` (Zod + `isValidCalendarDate`)
-- `src/lib/batch/computeSummary.ts`
-- `src/test/fixtures/valid.csv.ts`, `validation-sample.csv.ts`
+- `src/lib/csv/parseBatchCsv.ts` — `parseBatchCsv(file)`, `parseBatchCsvText(text)`
+- `src/lib/csv/normalizeCsvHeaders.ts` — case-insensitive headers → canonical columns
+- `src/types/batchDomain.ts` — `ParsedCsvRow`, `ParseBatchCsvResult`, header constants
+- `src/test/fixtures/validCsv.ts`
 
-**Dependencies:** `papaparse`, `zod`, `@types/papaparse`
+**Dependencies:** `papaparse`, `@types/papaparse`
 
 **Tests**
 
-- `parseBatchCsv.test.ts`, `validation.test.ts`, `computeSummary.test.ts`
+- `parseBatchCsv.test.ts` — valid file, missing headers, empty file, header casing
 
 **How to verify**
 
 ```bash
-npm test -- src/lib
+npm test -- src/lib/csv
 ```
 
-**Approval checkpoint:** Phase 5 approved → Phase 6.
+**Approval checkpoint:** Phase 5 approved → Phase 6 (display).
 
 ---
 
-### Phase 6 — Step 2 review and validation gate
+### Phase 6 — Display parsed data (Step 2)
 
-**Logical unit:** Wire domain into wizard. Step 1 → 2 runs parse + validate; review table with error highlights; Step 2 → 3 blocked until all valid.
+**Logical unit:** Wire **parse only** into the wizard. Step 2 shows every parsed row; user can confirm upload before validation exists.
 
 **Deliverables**
 
 - `src/components/batch-transfer/steps/ReviewRecordsStep.tsx` (replaces placeholder)
-- **On Step 1 → 2:** `parseBatchCsv` + `validateAllRows` → `SET_VALIDATED_ROWS`
-- **Step 2 Next:** disabled when `!allValid`
-- Footer: “X of Y rows valid”
+- Wizard state: `parsedRows`, `parseError` (e.g. `SET_PARSED_ROWS`, `SET_PARSE_ERROR`)
+- **On Step 1 → 2:** `parseBatchCsv(file)` → dispatch rows or file error
+- MUI table: Date, Account, Holder, Amount columns from `parsedRows[].raw`
+- File-level error banner when `parseError` is set (no table)
+- **Step 2 → 3:** Next **enabled** when parse succeeded and rows are shown (not gated on validity)
+
+**Not in this phase:** `validateAllRows`, red cell highlights, “X of Y valid”, blocking Next for invalid rows
 
 **Tests**
 
-- Validation sample CSV: Step 1 Next enabled; Step 2 shows errors; Next disabled until valid CSV
+- Modal: Step 1 Next → Step 2 lists rows from valid CSV
+- Modal: bad headers / empty file → banner on Step 2, no row table
+- Step 2 → 3 works with invalid row data (proves validation not wired yet)
 
 **How to verify**
 
 ```bash
 npm test
-npm run dev
+npm run dev   # upload CSV, see rows, advance to Step 3 without fixing errors
 ```
 
 **Approval checkpoint:** Phase 6 approved → Phase 7.
 
 ---
 
-### Phase 7 — Step 3 summary and submit
+### Phase 7 — Row validation (lib + Step 2 UX)
 
-**Logical unit:** Summary uses `computeBatchSummary`; submit adds **pending** rows via store.
+**Logical unit:** Add field validation **after** parsed data is already displayed. Lib can be built ahead of time; this phase wires it into Step 2 and adds the Step 2 → 3 gate.
 
-**Deliverables**
+**Deliverables (lib — may already exist from earlier work)**
 
-- `src/components/batch-transfer/steps/SummaryStep.tsx`
-- Submit → `addTransactions`, close modal, `RESET` wizard
+- `src/lib/validation/transaction.ts` — Zod schema, `validateRow`
+- `src/lib/validation/validateAllRows.ts`
+- `src/lib/validation/isValidCalendarDate.ts`
+- `src/test/fixtures/validationSampleCsv.ts`
+
+**Deliverables (UI)**
+
+- On Step 1 → 2 (or on entering Step 2): run `validateAllRows(parsedRows)` → store `validatedRows`
+- Per-cell error highlight + tooltip from `errors[field]`
+- Footer: “X of Y rows valid”
+- **Step 2 → 3:** Next disabled when `!validatedRows.every(r => r.isValid)`
 
 **Tests**
 
-- `SummaryStep.test.tsx`, `batchTransfer.integration.test.tsx`
+- `npm test -- src/lib/validation`
+- Validation sample CSV: Step 2 shows errors; Next disabled until valid CSV
 
 **How to verify**
 
 ```bash
+npm test -- src/lib/validation
 npm test
-npm run dev   # full happy path
+npm run dev
 ```
 
 **Approval checkpoint:** Phase 7 approved → Phase 8.
 
 ---
 
-### Phase 8 — Virtualized home table + README polish
+### Phase 8 — Batch summary + Step 3 + submit
+
+**Logical unit:** Domain summary stats **and** Step 3 UI **and** submit flow — one phase because summary and submit share the same validated row set.
+
+**Deliverables**
+
+- `src/lib/batch/computeSummary.ts` — total, count, average from valid rows
+- `src/components/batch-transfer/steps/SummaryStep.tsx` (replaces placeholder)
+- Display batch name, approver, summary stats
+- Submit → map valid rows to `Transaction`s with `status: 'pending'` → `addTransactions`, close modal, `RESET` wizard
+
+**Tests**
+
+- `computeSummary.test.ts`
+- `SummaryStep.test.tsx`, `batchTransfer.integration.test.tsx` (happy path)
+
+**How to verify**
+
+```bash
+npm test -- src/lib/batch
+npm test
+npm run dev   # full happy path
+```
+
+**Approval checkpoint:** Phase 8 approved → Phase 9.
+
+---
+
+### Phase 9 — Virtualized home table + README polish
 
 **Logical unit:** 1000+ row performance; submission-ready docs.
 
@@ -715,19 +780,20 @@ npm run dev
 
 ## Phase summary table
 
-| Phase | Unit              | Test command                 | UI check                   |
-| ----- | ----------------- | ---------------------------- | -------------------------- |
-| 0     | Scaffold          | `npm test`                   | `npm run dev`              |
-| 1     | Home UI (mock)    | `npm test`                   | table + sort + chips       |
-| 2     | Store + wire home | `npm test -- src/store`      | store-driven table         |
-| 3     | Modal shell       | `npm test`                   | open modal, placeholders   |
-| 4     | Step 1 form       | `npm test`                   | upload form, stub Step 2   |
-| 5     | **Domain**        | `npm test -- src/lib`        | —                          |
-| 6     | Step 2 validate   | `npm test`                   | validation CSV             |
-| 7     | Submit flow       | `npm test`                   | happy path                 |
-| 8     | Virtualize + README | `npm test`                 | scroll + checklist         |
+| Phase | Unit              | Test command                      | UI check                   |
+| ----- | ----------------- | --------------------------------- | -------------------------- |
+| 0     | Scaffold          | `npm test`                        | `npm run dev`              |
+| 1     | Home UI (mock)    | `npm test`                        | table + sort + chips       |
+| 2     | Store + wire home | `npm test -- src/store`           | store-driven table         |
+| 3     | Modal shell       | `npm test`                        | open modal, placeholders   |
+| 4     | Step 1 form       | `npm test`                        | upload form, stub Step 2   |
+| 5     | CSV parsing       | `npm test -- src/lib/csv`         | —                          |
+| 6     | Display parsed rows | `npm test`                      | upload → table on Step 2   |
+| 7     | Row validation    | `npm test -- src/lib/validation` + `npm test` | validation CSV |
+| 8     | Summary + submit  | `npm test -- src/lib/batch` + `npm test` | happy path          |
+| 9     | Virtualize + README | `npm test`                      | scroll + checklist         |
 
-**Estimated total:** ~8–10 hours across all phases.
+**Estimated total:** ~9–11 hours across all phases.
 
 ---
 
@@ -770,7 +836,7 @@ npm run dev
 - **Wizard state:** `useReducer` in modal; **transactions:** Zustand
 - **Step 2 gate:** Block until all rows valid
 - **New transactions:** `pending` on Submit; optional mock `simulateProcessing` (documented fake rule)
-- **Execution:** 9 phases (0–8); **domain layer = Phase 5 only** (after home, store, modal Step 1)
+- **Execution:** 10 phases (0–9); **Step 2 split:** parse (5) → display (6) → validate (7) → summary+submit (8)
 - **State split:** Zustand for home transactions only; `useReducer` inside modal for wizard (see below)
 
 ---
@@ -910,9 +976,11 @@ function validateAllRows(parsed: ParsedCsvRow[]): ValidatedRow[] {
 
 | Transition                   | What runs                                 | Blocks navigation?                                                                                                                        |
 | ---------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Step 1 → 2**               | `parseBatchCsv` + `validateAllRows`       | Step 1: only if missing name/file/approver. **Row errors do not block.** File-level parse error → Step 2 shows error UI (no valid table). |
-| **Step 2 → 3**               | Summary reads `validatedRows`             | **Yes** — Next disabled until `every(row.isValid)`                                                                                        |
-| **Back to Step 1, new file** | Re-parse + re-validate on next Step 1 → 2 | —                                                                                                                                         |
+| **Step 1 → 2 (Phase 6)**     | `parseBatchCsv` only                      | Step 1: only if missing name/file/approver. File-level parse error → Step 2 banner (no table). |
+| **Step 2 display (Phase 6)** | Show `parsedRows`                         | All rows, no validation styling. Step 2 → 3 allowed if parse OK.                              |
+| **Step 2 validate (Phase 7)**| `validateAllRows(parsedRows)`             | Highlights + footer. **Row errors do not block entering Step 2.**                             |
+| **Step 2 → 3 (Phase 7)**     | Summary reads `validatedRows`             | **Yes** — Next disabled until `every(row.isValid)`                                            |
+| **Back to Step 1, new file** | Re-parse on next Step 1 → 2; re-validate in Phase 7 | —                                                                                  |
 
 Step 2 table is **read-only** (no inline edit); user fixes CSV externally and re-uploads from Step 1.
 
@@ -938,7 +1006,7 @@ There are **two different tables** with different visual rules.
 - **Scope:** Home `TransactionTable` / `VirtualizedTransactionTable` only (not Step 2 review).
 - **Flow:** Zustand holds `sortBy` + `sortOrder` → `sortTransactions(transactions, …)` → render (virtualizer receives sorted array).
 - **UI:** MUI `TableSortLabel` on each `TableCell` header; `active` + `direction` bound to store.
-- **Tests:** Pure `sortTransactions.test.ts` + RTL click header in Phase 3; virtualized + sort smoke in Phase 7.
+- **Tests:** Pure `sortTransactions.test.ts` + RTL click header in Phase 3; virtualized + sort smoke in Phase 9.
 
 ### Table A — Home page (`TransactionTable`)
 

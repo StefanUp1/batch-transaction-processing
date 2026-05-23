@@ -2,7 +2,7 @@
 
 | Document | Purpose |
 |----------|---------|
-| [PHASES-SUMMARY.md](./PHASES-SUMMARY.md) | Short checklist — phases 0–8 |
+| [PHASES-SUMMARY.md](./PHASES-SUMMARY.md) | Short checklist — phases 0–9 |
 | [IMPLEMENTATION-PLAN.md](./IMPLEMENTATION-PLAN.md) | Full plan |
 
 ---
@@ -24,18 +24,19 @@ npm test
 | Phase | Focus |
 |-------|--------|
 | 0 | Scaffold ✅ |
-| 1 | Home UI — mock data, table, chips, sort |
-| 2 | Zustand store — wire home |
-| 3 | Modal shell — dialog, stepper, placeholders |
-| 4 | Step 1 — upload form (no real CSV parse yet) |
-| **5** | **Domain layer** — Papa Parse + Zod + summary |
-| 6 | Step 2 — validation UI (uses domain) |
-| 7 | Step 3 — summary + submit |
-| 8 | Virtualize + README |
+| 1 | Home UI — mock data, table, chips, sort ✅ |
+| 2 | Zustand store — wire home ✅ |
+| 3 | Modal shell — dialog, stepper, placeholders ✅ |
+| 4 | Step 1 — upload form (form gate only) ✅ |
+| **5** | **CSV parsing** — Papa Parse, `lib/csv/` ✅ |
+| **6** | **Display parsed data** — Step 2 table (parse only, no validation UI) |
+| **7** | **Row validation** — `lib/validation/` + highlights + Step 2→3 gate |
+| 8 | **Summary + submit** — `computeSummary` + Step 3 UI |
+| 9 | Virtualize + README |
 
 Approve each phase before the next.
 
-**Domain is Phase 5** — intentionally after home, store, and Step 1 UI exist.
+**Step 2 order:** parse → show rows → then validate (do not combine display + validation in one phase).
 
 ---
 
