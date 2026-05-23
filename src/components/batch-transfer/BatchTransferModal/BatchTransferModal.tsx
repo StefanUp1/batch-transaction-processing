@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -7,11 +7,14 @@ import StepLabel from "@mui/material/StepLabel";
 import Stepper from "@mui/material/Stepper";
 import { useBatchWizardReducer } from "@/hooks/useBatchWizardReducer/useBatchWizardReducer";
 import { canAdvance } from "@/lib/batch/canAdvance";
+import { computeBatchSummary } from "@/lib/batch/computeBatchSummary";
+import { mapValidatedRowsToTransactions } from "@/lib/batch/mapValidatedRowsToTransactions";
 import { parseBatchCsv } from "@/lib/csv/parseBatchCsv";
 import { validateAllRows } from "@/lib/validation/validateAllRows";
+import { useTransactionStore } from "@/store/useTransactionStore";
 import type { WizardStep } from "@/types/batchWizard";
 import { ReviewRecordsStep } from "../steps/ReviewRecordsStep/ReviewRecordsStep";
-import { SummaryStepPlaceholder } from "../steps/SummaryStepPlaceholder/SummaryStepPlaceholder";
+import { SummaryStep } from "../steps/SummaryStep/SummaryStep";
 import { TransferDetailsStep } from "../steps/TransferDetailsStep/TransferDetailsStep";
 import { WizardActions } from "../WizardActions/WizardActions";
 
@@ -25,8 +28,15 @@ interface BatchTransferModalProps {
 export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
   const { state, dispatch } = useBatchWizardReducer();
   const [isParsing, setIsParsing] = useState(false);
+  const addTransactions = useTransactionStore((s) => s.addTransactions);
 
   const isNextDisabled = !canAdvance(state) || isParsing;
+
+  const summary = useMemo(
+    () => computeBatchSummary(state.validatedRows),
+    [state.validatedRows],
+  );
+  const isSubmitDisabled = summary.count === 0;
 
   const handleClose = () => {
     dispatch({ type: "RESET" });
@@ -75,6 +85,13 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
     }
   };
 
+  const handleSubmit = () => {
+    if (isSubmitDisabled) return;
+    const transactions = mapValidatedRowsToTransactions(state.validatedRows);
+    addTransactions(transactions);
+    handleClose();
+  };
+
   const renderStepContent = () => {
     switch (state.step) {
       case 1:
@@ -96,7 +113,14 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
           />
         );
       case 3:
-        return <SummaryStepPlaceholder />;
+        return (
+          <SummaryStep
+            batchTransferName={state.batchTransferName}
+            approver={state.approver}
+            fileName={state.fileName}
+            summary={summary}
+          />
+        );
       default:
         return null;
     }
@@ -125,8 +149,9 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
           onCancel={handleClose}
           onBack={handleBack}
           onNext={handleNext}
-          onSubmit={() => {}}
+          onSubmit={handleSubmit}
           isNextDisabled={isNextDisabled}
+          isSubmitDisabled={isSubmitDisabled}
         />
       </DialogContent>
     </Dialog>

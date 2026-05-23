@@ -88,7 +88,7 @@ Add validation **after** parsed data is visible. Pure `lib/validation/` + Step 2
 
 ---
 
-## Phase 8 — Batch summary + Step 3 + submit
+## Phase 8 — Batch summary + Step 3 + submit ✅
 
 `computeBatchSummary` + `SummaryStep` + Submit → pending rows on home.
 

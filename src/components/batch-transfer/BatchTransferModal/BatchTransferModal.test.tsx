@@ -1,11 +1,19 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithTheme } from "@/test/renderWithTheme";
 import { fillTransferDetailsStep } from "@/test/fillTransferDetailsStep";
+import {
+  resetTransactionStore,
+  useTransactionStore,
+} from "@/store/useTransactionStore";
 import { BatchTransferModal } from "./BatchTransferModal";
 
 describe("BatchTransferModal", () => {
+  beforeEach(() => {
+    resetTransactionStore();
+  });
+
   it("shows step 1 transfer details form when open", () => {
     renderWithTheme(<BatchTransferModal open onClose={() => {}} />);
     expect(
@@ -90,10 +98,10 @@ describe("BatchTransferModal", () => {
     expect(screen.getByText("John Doe")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /next/i }));
-    expect(
-      screen.getByText(/batch summary and submit confirmation/i),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /submit/i })).toBeDisabled();
+    const summary = screen.getByLabelText(/batch summary/i);
+    expect(within(summary).getByText("Q1 Payroll")).toBeInTheDocument();
+    expect(within(summary).getByText("Alice Chen")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /submit/i })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: /back/i }));
     expect(screen.getByText("Jane Smith")).toBeInTheDocument();
@@ -102,6 +110,43 @@ describe("BatchTransferModal", () => {
     expect(
       screen.getByRole("textbox", { name: /batch transfer name/i }),
     ).toHaveValue("Q1 Payroll");
+  });
+
+  it("submit adds pending transactions to the store, closes the modal, and resets the wizard", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const initialCount = useTransactionStore.getState().transactions.length;
+
+    const { rerender } = renderWithTheme(
+      <BatchTransferModal open onClose={onClose} />,
+    );
+
+    await fillTransferDetailsStep(user);
+    await user.click(screen.getByRole("button", { name: /next/i }));
+    await user.click(screen.getByRole("button", { name: /next/i }));
+    expect(screen.getByRole("button", { name: /submit/i })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: /submit/i }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const transactions = useTransactionStore.getState().transactions;
+    expect(transactions).toHaveLength(initialCount + 2);
+    const added = transactions.slice(initialCount);
+    expect(added.map((t) => t.accountHolderName)).toEqual([
+      "John Doe",
+      "Jane Smith",
+    ]);
+    expect(added.every((t) => t.status === "pending")).toBe(true);
+    expect(added[0].amount).toBe(100);
+    expect(added[1].amount).toBe(250.5);
+    expect(new Set(added.map((t) => t.id)).size).toBe(2);
+
+    rerender(<BatchTransferModal open={false} onClose={onClose} />);
+    rerender(<BatchTransferModal open onClose={onClose} />);
+    expect(
+      screen.getByRole("textbox", { name: /batch transfer name/i }),
+    ).toHaveValue("");
   });
 
   it("calls onClose and resets wizard when Cancel is clicked", async () => {
