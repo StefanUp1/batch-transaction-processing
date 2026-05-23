@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import type { WizardStep } from "@/hooks/useBatchWizardReducer/useBatchWizardReducer";
+import type { WizardStep } from "@/types/batchWizard";
 
 interface WizardActionsProps {
   step: WizardStep;

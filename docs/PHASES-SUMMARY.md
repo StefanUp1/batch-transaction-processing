@@ -45,7 +45,7 @@ Dialog, stepper, wizard reducer, placeholder Step 2/3. Wire Batch Transfer butto
 
 ---
 
-## Phase 4 — Modal Step 1
+## Phase 4 — Modal Step 1 ✅
 
 Transfer details form (name, file, approver). Step 1 → Next checks form only (no CSV parse yet).
 

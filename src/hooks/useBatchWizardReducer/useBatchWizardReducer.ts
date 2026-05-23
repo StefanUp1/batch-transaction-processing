@@ -1,21 +1,8 @@
 import { useReducer } from "react";
-
-export type WizardStep = 1 | 2 | 3;
-
-interface BatchWizardState {
-  step: WizardStep;
-  batchTransferName: string;
-  approver: string;
-  file: File | null;
-  fileName: string;
-}
-
-type WizardAction =
-  | { type: "SET_STEP"; step: WizardStep }
-  | { type: "SET_BATCH_NAME"; value: string }
-  | { type: "SET_APPROVER"; value: string }
-  | { type: "SET_FILE"; file: File | null; fileName: string }
-  | { type: "RESET" };
+import type {
+  BatchWizardState,
+  WizardAction,
+} from "@/types/batchWizard";
 
 export const initialBatchWizardState: BatchWizardState = {
   step: 1,
