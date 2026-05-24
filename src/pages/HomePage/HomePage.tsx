@@ -1,17 +1,18 @@
-import { lazy, Suspense, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
+import { lazy, Suspense, useMemo, useState } from "react";
+
+import { VirtualizedTransactionTable } from "@/components/transactions/VirtualizedTransactionTable/VirtualizedTransactionTable";
+import { useTransactions } from "@/context/TransactionContext";
+import { sortTransactions } from "@/lib/transactions/sortTransactions";
+import type { SortColumn } from "@/types/transaction";
 
 const BatchTransferModal = lazy(
   () =>
     import("@/components/batch-transfer/BatchTransferModal/BatchTransferModal"),
 );
-import { VirtualizedTransactionTable } from "@/components/transactions/VirtualizedTransactionTable/VirtualizedTransactionTable";
-import { sortTransactions } from "@/lib/transactions/sortTransactions";
-import { useTransactions } from "@/context/TransactionContext";
-import type { SortColumn } from "@/types/transaction";
 
 export function HomePage() {
   const [batchModalOpen, setBatchModalOpen] = useState(false);
@@ -59,7 +60,7 @@ export function HomePage() {
         </Typography>
 
         {batchModalOpen && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<div>Loading...</div>}>
             <BatchTransferModal open onClose={() => setBatchModalOpen(false)} />
           </Suspense>
         )}

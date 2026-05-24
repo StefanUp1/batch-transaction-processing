@@ -1,11 +1,12 @@
-import { render, type RenderOptions } from "@testing-library/react";
-import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
+import { ThemeProvider } from "@mui/material/styles";
+import { render, type RenderOptions } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
+
 import {
   TransactionProvider,
-  useTransactions,
   type TransactionStore,
+  useTransactions,
 } from "@/context/TransactionContext";
 import { appTheme } from "@/theme";
 

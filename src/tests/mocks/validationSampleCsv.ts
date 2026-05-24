@@ -1,5 +1,4 @@
 /**
- * Mirror of the validation sample table in IMPLEMENTATION-PLAN.md.
  * Each row triggers exactly one expected field error so tests can pin
  * down which rule fires where.
  */

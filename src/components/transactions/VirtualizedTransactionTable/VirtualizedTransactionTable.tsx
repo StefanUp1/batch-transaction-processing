@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -8,8 +7,10 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { formatCurrency } from "@/lib/format/currency";
+import { useRef } from "react";
+
 import { StatusChip } from "@/components/transactions/StatusChip/StatusChip";
+import { formatCurrency } from "@/lib/format/currency";
 import type { SortColumn, SortOrder, Transaction } from "@/types/transaction";
 
 const COLUMNS: { id: SortColumn; label: string }[] = [

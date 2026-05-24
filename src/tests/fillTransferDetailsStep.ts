@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
-import { VALID_CSV } from "@/test/fixtures/validCsv";
+
+import { VALID_CSV } from "@/tests/mocks/validSampleCsv";
 
 export async function fillTransferDetailsStep(
   user: UserEvent,

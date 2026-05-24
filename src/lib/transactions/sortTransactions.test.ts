@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { Transaction } from "@/types/transaction";
+
 import { sortTransactions } from "./sortTransactions";
 
 const sample: Transaction[] = [

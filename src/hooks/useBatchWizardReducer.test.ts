@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { batchWizardReducer, initialBatchWizardState } from "./useBatchWizardReducer";
 
 const validatedRow = {

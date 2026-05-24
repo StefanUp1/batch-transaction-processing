@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithTheme } from "@/test/renderWithTheme";
+import { describe, expect, it } from "vitest";
+
+import { renderWithTheme } from "@/tests/renderWithTheme";
+
 import { StatusChip } from "./StatusChip";
 
 describe("StatusChip", () => {

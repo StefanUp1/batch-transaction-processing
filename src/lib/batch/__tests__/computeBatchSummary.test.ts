@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+
 import type { ValidatedRow } from "@/types/batchDomain";
-import { computeBatchSummary } from "./computeBatchSummary";
+
+import { computeBatchSummary } from "../computeBatchSummary";
 
 function row(amount: string, isValid = true): ValidatedRow {
   return {

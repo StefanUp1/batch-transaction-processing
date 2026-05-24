@@ -9,11 +9,12 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+
 import {
   CSV_HEADERS,
-  REQUIRED_CSV_HEADERS,
   type CsvHeader,
   type FieldErrors,
+  REQUIRED_CSV_HEADERS,
   type RowField,
   type ValidatedRow,
 } from "@/types/batchDomain";

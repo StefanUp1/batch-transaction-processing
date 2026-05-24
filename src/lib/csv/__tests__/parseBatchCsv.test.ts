@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { VALID_CSV } from "@/test/fixtures/validCsv";
-import { parseBatchCsvText } from "./parseBatchCsv";
+
+import { VALID_CSV } from "@/tests/mocks/validSampleCsv";
+
+import { parseBatchCsvText } from "../parseBatchCsv";
 
 describe("parseBatchCsvText", () => {
   it("parses rows with normalized headers", () => {

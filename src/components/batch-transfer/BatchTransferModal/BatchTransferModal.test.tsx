@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithTheme } from "@/test/renderWithTheme";
-import { fillTransferDetailsStep } from "@/test/fillTransferDetailsStep";
+import { describe, expect, it, vi } from "vitest";
+
+import { fillTransferDetailsStep } from "@/tests/fillTransferDetailsStep";
+import { renderWithTheme } from "@/tests/renderWithTheme";
+
 import BatchTransferModal from "./BatchTransferModal";
 
 describe("BatchTransferModal", () => {

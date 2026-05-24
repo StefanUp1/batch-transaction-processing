@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+
 import type { BatchWizardState } from "@/types/batchWizard";
-import { canAdvance } from "./canAdvance";
+
+import { canAdvance } from "../canAdvance";
 
 const file = new File(["a"], "batch.csv", { type: "text/csv" });
 
@@ -38,7 +40,9 @@ describe("canAdvance", () => {
     expect(
       canAdvance({
         ...step2,
-        validatedRows: [{ ...validRow, isValid: false, errors: { amount: "x" } }],
+        validatedRows: [
+          { ...validRow, isValid: false, errors: { amount: "x" } },
+        ],
       }),
     ).toBe(false);
     expect(canAdvance({ ...step2, parseError: "bad file" })).toBe(false);
