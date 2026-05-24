@@ -1,22 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithTheme } from "@/test/renderWithTheme";
 import { fillTransferDetailsStep } from "@/test/fillTransferDetailsStep";
-import { resetTransactionStore, useTransactionStore } from "@/store/useTransactionStore";
 import BatchTransferModal from "./BatchTransferModal";
 
 describe("BatchTransferModal", () => {
-  beforeEach(() => {
-    resetTransactionStore();
-  });
-
   it("submits a valid batch and adds pending transactions to the store", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    const initialCount = useTransactionStore.getState().transactions.length;
-
-    renderWithTheme(<BatchTransferModal open onClose={onClose} />);
+    const { getTransactions } = renderWithTheme(
+      <BatchTransferModal open onClose={onClose} />,
+    );
+    const initialCount = getTransactions().length;
 
     await fillTransferDetailsStep(user);
     await user.click(screen.getByRole("button", { name: /next/i }));
@@ -28,7 +24,7 @@ describe("BatchTransferModal", () => {
     await user.click(screen.getByRole("button", { name: /submit/i }));
 
     expect(onClose).toHaveBeenCalled();
-    const added = useTransactionStore.getState().transactions.slice(initialCount);
+    const added = getTransactions().slice(initialCount);
     expect(added).toHaveLength(2);
     expect(added.every((t) => t.status === "pending")).toBe(true);
   });

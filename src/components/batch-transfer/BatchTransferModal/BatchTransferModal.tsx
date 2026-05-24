@@ -11,7 +11,7 @@ import { computeBatchSummary } from "@/lib/batch/computeBatchSummary";
 import { mapValidatedRowsToTransactions } from "@/lib/batch/mapValidatedRowsToTransactions";
 import { parseBatchCsv } from "@/lib/csv/parseBatchCsv";
 import { validateAllRows } from "@/lib/validation/validateAllRows";
-import { useTransactionStore } from "@/store/useTransactionStore";
+import { useTransactions } from "@/context/TransactionContext";
 import type { WizardStep } from "@/types/batchWizard";
 import { ReviewRecordsStep } from "../steps/ReviewRecordsStep/ReviewRecordsStep";
 import { SummaryStep } from "../steps/SummaryStep/SummaryStep";
@@ -31,7 +31,7 @@ export default function BatchTransferModal({
 }: BatchTransferModalProps) {
   const { state, dispatch } = useBatchWizardReducer();
   const [isParsing, setIsParsing] = useState(false);
-  const addTransactions = useTransactionStore((s) => s.addTransactions);
+  const { addTransactions } = useTransactions();
 
   const isNextDisabled = !canAdvance(state) || isParsing;
 

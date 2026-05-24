@@ -10,15 +10,12 @@ const BatchTransferModal = lazy(
 );
 import { VirtualizedTransactionTable } from "@/components/transactions/VirtualizedTransactionTable/VirtualizedTransactionTable";
 import { sortTransactions } from "@/lib/transactions/sortTransactions";
-import { useTransactionStore } from "@/store/useTransactionStore";
+import { useTransactions } from "@/context/TransactionContext";
 import type { SortColumn } from "@/types/transaction";
 
 export function HomePage() {
   const [batchModalOpen, setBatchModalOpen] = useState(false);
-  const transactions = useTransactionStore((s) => s.transactions);
-  const sortBy = useTransactionStore((s) => s.sortBy);
-  const sortOrder = useTransactionStore((s) => s.sortOrder);
-  const setSort = useTransactionStore((s) => s.setSort);
+  const { transactions, sortBy, sortOrder, setSort } = useTransactions();
 
   const sortedTransactions = useMemo(
     () => sortTransactions(transactions, sortBy, sortOrder),
