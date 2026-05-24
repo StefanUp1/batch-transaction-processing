@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { renderWithTheme } from "@/test/renderWithTheme";
 import { fillTransferDetailsStep } from "@/test/fillTransferDetailsStep";
 import { resetTransactionStore, useTransactionStore } from "@/store/useTransactionStore";
-import { BatchTransferModal } from "./BatchTransferModal";
+import BatchTransferModal from "./BatchTransferModal";
 
 describe("BatchTransferModal", () => {
   beforeEach(() => {

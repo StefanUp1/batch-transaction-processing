@@ -12,6 +12,21 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (
+            id.includes("/node_modules/@mui/material/") ||
+            id.includes("/node_modules/@emotion/react/") ||
+            id.includes("/node_modules/@emotion/styled/")
+          ) {
+            return "mui";
+          }
+        },
+      },
+    },
+  },
   plugins: [react()],
   test: {
     globals: true,

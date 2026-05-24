@@ -25,7 +25,10 @@ interface BatchTransferModalProps {
   onClose: () => void;
 }
 
-export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
+export default function BatchTransferModal({
+  open,
+  onClose,
+}: BatchTransferModalProps) {
   const { state, dispatch } = useBatchWizardReducer();
   const [isParsing, setIsParsing] = useState(false);
   const addTransactions = useTransactionStore((s) => s.addTransactions);
@@ -61,7 +64,8 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
       } catch (err) {
         dispatch({
           type: "PARSE_COMPLETED",
-          parseError: err instanceof Error ? err.message : "Failed to read CSV file",
+          parseError:
+            err instanceof Error ? err.message : "Failed to read CSV file",
           validatedRows: [],
         });
       } finally {
