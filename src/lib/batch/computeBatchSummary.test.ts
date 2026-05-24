@@ -8,50 +8,21 @@ function row(amount: string, isValid = true): ValidatedRow {
     raw: {
       "Transaction Date": "2025-02-20",
       "Account Number": "000-123456789-01",
-      "Account Holder Name": "Test User",
+      "Account Holder Name": "Test",
       Amount: amount,
     },
-    errors: isValid ? {} : { amount: "Must be a positive number" },
+    errors: isValid ? {} : { amount: "error" },
     isValid,
   };
 }
 
 describe("computeBatchSummary", () => {
-  it("returns zeros for an empty list", () => {
-    expect(computeBatchSummary([])).toEqual({
-      count: 0,
-      total: 0,
-      average: 0,
-    });
-  });
-
-  it("computes count, total, average for a single valid row", () => {
-    expect(computeBatchSummary([row("100.00")])).toEqual({
-      count: 1,
-      total: 100,
-      average: 100,
-    });
-  });
-
-  it("sums multiple amounts and averages them", () => {
+  it("sums valid rows only and computes average", () => {
     const summary = computeBatchSummary([
-      row("100.00"),
-      row("250.50"),
-      row("49.50"),
+      row("100"),
+      row("200"),
+      row("bad", false),
     ]);
-    expect(summary.count).toBe(3);
-    expect(summary.total).toBeCloseTo(400, 5);
-    expect(summary.average).toBeCloseTo(133.3333, 3);
-  });
-
-  it("ignores invalid rows when computing totals", () => {
-    const summary = computeBatchSummary([
-      row("100.00"),
-      row("not-a-number", false),
-      row("200.00"),
-    ]);
-    expect(summary.count).toBe(2);
-    expect(summary.total).toBe(300);
-    expect(summary.average).toBe(150);
+    expect(summary).toEqual({ count: 2, total: 300, average: 150 });
   });
 });

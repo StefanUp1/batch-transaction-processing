@@ -6,14 +6,6 @@ export interface BatchSummary {
   average: number;
 }
 
-/**
- * Aggregates count / total / average for the rows that will become transactions
- * on Submit. Only valid rows are included; invalid rows must already have been
- * blocked by the Step 2 -> 3 gate. Caller is expected to pass `validatedRows`
- * (typically every row is valid by this point).
- *
- * Empty input returns zeros so the UI never shows `NaN`.
- */
 export function computeBatchSummary(rows: ValidatedRow[]): BatchSummary {
   const validRows = rows.filter((row) => row.isValid);
   const count = validRows.length;
@@ -27,9 +19,5 @@ export function computeBatchSummary(rows: ValidatedRow[]): BatchSummary {
     0,
   );
 
-  return {
-    count,
-    total,
-    average: total / count,
-  };
+  return { count, total, average: total / count };
 }

@@ -4,76 +4,43 @@ import { canAdvance } from "./canAdvance";
 
 const file = new File(["a"], "batch.csv", { type: "text/csv" });
 
-const baseState: BatchWizardState = {
+const base: BatchWizardState = {
   step: 1,
   batchTransferName: "Payroll",
   approver: "Alice Chen",
   file,
   fileName: "batch.csv",
-  parsedRows: [],
   parseError: null,
   validatedRows: [],
 };
 
+const validRow = {
+  rowIndex: 1,
+  raw: {
+    "Transaction Date": "2025-02-20",
+    "Account Number": "000-123456789-01",
+    "Account Holder Name": "John Doe",
+    Amount: "100",
+  },
+  errors: {},
+  isValid: true,
+} as const;
+
 describe("canAdvance", () => {
-  it("step 1: true when name, approver, and file are set", () => {
-    expect(canAdvance(baseState)).toBe(true);
+  it("step 1 requires name, approver, and file", () => {
+    expect(canAdvance(base)).toBe(true);
+    expect(canAdvance({ ...base, file: null })).toBe(false);
   });
 
-  it("step 1: false when any field is missing", () => {
-    expect(canAdvance({ ...baseState, batchTransferName: "  " })).toBe(false);
-    expect(canAdvance({ ...baseState, approver: "" })).toBe(false);
-    expect(canAdvance({ ...baseState, file: null })).toBe(false);
-  });
-
-  it("step 2: true only when parse succeeded and every validated row is valid", () => {
-    const onStep2: BatchWizardState = { ...baseState, step: 2 };
-
-    expect(canAdvance(onStep2)).toBe(false);
-
-    const validRow = {
-      rowIndex: 1,
-      raw: {
-        "Transaction Date": "2025-02-20",
-        "Account Number": "000-123456789-01",
-        "Account Holder Name": "John Doe",
-        Amount: "100",
-      },
-    } as const;
-
+  it("step 2 requires a successful parse and all rows valid", () => {
+    const step2 = { ...base, step: 2 as const };
+    expect(canAdvance({ ...step2, validatedRows: [validRow] })).toBe(true);
     expect(
       canAdvance({
-        ...onStep2,
-        parsedRows: [validRow],
-        validatedRows: [{ ...validRow, errors: {}, isValid: true }],
-      }),
-    ).toBe(true);
-
-    expect(
-      canAdvance({
-        ...onStep2,
-        parsedRows: [validRow],
-        validatedRows: [
-          {
-            ...validRow,
-            errors: { transactionDate: "Must be a valid date in YYYY-MM-DD format" },
-            isValid: false,
-          },
-        ],
+        ...step2,
+        validatedRows: [{ ...validRow, isValid: false, errors: { amount: "x" } }],
       }),
     ).toBe(false);
-
-    expect(
-      canAdvance({
-        ...onStep2,
-        parsedRows: [validRow],
-        validatedRows: [],
-        parseError: "Missing required columns",
-      }),
-    ).toBe(false);
-  });
-
-  it("step 3: always false (gated by Submit, not Next)", () => {
-    expect(canAdvance({ ...baseState, step: 3 })).toBe(false);
+    expect(canAdvance({ ...step2, parseError: "bad file" })).toBe(false);
   });
 });

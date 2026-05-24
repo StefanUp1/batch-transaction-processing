@@ -53,19 +53,15 @@ export function BatchTransferModal({ open, onClose }: BatchTransferModalProps) {
       setIsParsing(true);
       try {
         const { rows, fileError } = await parseBatchCsv(state.file);
-        const validatedRows = fileError ? [] : validateAllRows(rows);
         dispatch({
           type: "PARSE_COMPLETED",
-          parsedRows: rows,
           parseError: fileError ?? null,
-          validatedRows,
+          validatedRows: fileError ? [] : validateAllRows(rows),
         });
       } catch (err) {
         dispatch({
           type: "PARSE_COMPLETED",
-          parsedRows: [],
-          parseError:
-            err instanceof Error ? err.message : "Failed to read CSV file",
+          parseError: err instanceof Error ? err.message : "Failed to read CSV file",
           validatedRows: [],
         });
       } finally {

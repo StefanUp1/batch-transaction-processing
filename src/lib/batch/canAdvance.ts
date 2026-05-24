@@ -1,13 +1,13 @@
 import type { BatchWizardState } from "@/types/batchWizard";
-import { isStep1Complete } from "./isStep1Complete";
 
-/**
- * Single source of truth for "can the wizard move from step N to step N+1?".
- *
- * Step 3 returns false because that step is gated by Submit, not Next. New
- * gates (e.g. "all rows valid" in Phase 7) should be added here, not inline
- * in the modal.
- */
+function isStep1Complete(state: BatchWizardState): boolean {
+  return (
+    state.batchTransferName.trim().length > 0 &&
+    state.approver.trim().length > 0 &&
+    state.file !== null
+  );
+}
+
 export function canAdvance(state: BatchWizardState): boolean {
   switch (state.step) {
     case 1:
@@ -15,8 +15,7 @@ export function canAdvance(state: BatchWizardState): boolean {
     case 2:
       return (
         state.parseError === null &&
-        state.parsedRows.length > 0 &&
-        state.validatedRows.length === state.parsedRows.length &&
+        state.validatedRows.length > 0 &&
         state.validatedRows.every((row) => row.isValid)
       );
     case 3:

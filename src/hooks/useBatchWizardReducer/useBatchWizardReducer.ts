@@ -1,8 +1,5 @@
 import { useReducer } from "react";
-import type {
-  BatchWizardState,
-  WizardAction,
-} from "@/types/batchWizard";
+import type { BatchWizardState, WizardAction } from "@/types/batchWizard";
 
 export const initialBatchWizardState: BatchWizardState = {
   step: 1,
@@ -10,7 +7,6 @@ export const initialBatchWizardState: BatchWizardState = {
   approver: "",
   file: null,
   fileName: "",
-  parsedRows: [],
   parseError: null,
   validatedRows: [],
 };
@@ -31,7 +27,6 @@ export function batchWizardReducer(
         ...state,
         file: action.file,
         fileName: action.fileName,
-        parsedRows: [],
         parseError: null,
         validatedRows: [],
       };
@@ -39,7 +34,6 @@ export function batchWizardReducer(
       return {
         ...state,
         step: 2,
-        parsedRows: action.parsedRows,
         parseError: action.parseError,
         validatedRows: action.validatedRows,
       };
@@ -51,9 +45,6 @@ export function batchWizardReducer(
 }
 
 export function useBatchWizardReducer() {
-  const [state, dispatch] = useReducer(
-    batchWizardReducer,
-    initialBatchWizardState,
-  );
+  const [state, dispatch] = useReducer(batchWizardReducer, initialBatchWizardState);
   return { state, dispatch };
 }
