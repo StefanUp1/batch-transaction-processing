@@ -72,6 +72,7 @@ export function VirtualizedTransactionTable({
               <TableCell
                 key={column.id}
                 sortDirection={sortBy === column.id ? sortOrder : false}
+                sx={{ bgcolor: "background.paper" }}
               >
                 <TableSortLabel
                   active={sortBy === column.id}
