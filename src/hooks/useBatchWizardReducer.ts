@@ -10,6 +10,7 @@ export const initialBatchWizardState: BatchWizardState = {
   fileName: "",
   parseError: null,
   validatedRows: [],
+  hasParsedCurrentFile: false,
 };
 
 export function batchWizardReducer(
@@ -30,6 +31,7 @@ export function batchWizardReducer(
         fileName: action.fileName,
         parseError: null,
         validatedRows: [],
+        hasParsedCurrentFile: false,
       };
     case "PARSE_COMPLETED":
       return {
@@ -37,6 +39,7 @@ export function batchWizardReducer(
         step: 2,
         parseError: action.parseError,
         validatedRows: action.validatedRows,
+        hasParsedCurrentFile: true,
       };
     case "RESET":
       return initialBatchWizardState;
@@ -46,6 +49,9 @@ export function batchWizardReducer(
 }
 
 export function useBatchWizardReducer() {
-  const [state, dispatch] = useReducer(batchWizardReducer, initialBatchWizardState);
+  const [state, dispatch] = useReducer(
+    batchWizardReducer,
+    initialBatchWizardState,
+  );
   return { state, dispatch };
 }

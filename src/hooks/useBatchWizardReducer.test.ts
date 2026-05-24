@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { batchWizardReducer, initialBatchWizardState } from "./useBatchWizardReducer";
+import {
+  batchWizardReducer,
+  initialBatchWizardState,
+} from "./useBatchWizardReducer";
 
 const validatedRow = {
   rowIndex: 1,
@@ -24,6 +27,7 @@ describe("batchWizardReducer", () => {
     expect(state.step).toBe(2);
     expect(state.validatedRows).toHaveLength(1);
     expect(state.parseError).toBeNull();
+    expect(state.hasParsedCurrentFile).toBe(true);
   });
 
   it("PARSE_COMPLETED with a file error still advances to step 2", () => {
@@ -43,9 +47,14 @@ describe("batchWizardReducer", () => {
       validatedRows: [validatedRow],
     });
     const file = new File(["a"], "new.csv", { type: "text/csv" });
-    state = batchWizardReducer(state, { type: "SET_FILE", file, fileName: "new.csv" });
+    state = batchWizardReducer(state, {
+      type: "SET_FILE",
+      file,
+      fileName: "new.csv",
+    });
     expect(state.validatedRows).toEqual([]);
     expect(state.parseError).toBeNull();
+    expect(state.hasParsedCurrentFile).toBe(false);
   });
 
   it("SET_STEP changes step without clearing form fields", () => {

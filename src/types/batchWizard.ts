@@ -10,6 +10,7 @@ export interface BatchWizardState {
   fileName: string;
   parseError: string | null;
   validatedRows: ValidatedRow[];
+  hasParsedCurrentFile: boolean;
 }
 
 export type WizardAction =

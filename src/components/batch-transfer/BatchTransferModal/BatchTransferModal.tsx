@@ -55,6 +55,11 @@ export default function BatchTransferModal({
         return;
       }
 
+      if (state.hasParsedCurrentFile) {
+        dispatch({ type: "SET_STEP", step: 2 });
+        return;
+      }
+
       setIsParsing(true);
       try {
         const { rows, fileError } = await parseBatchCsv(state.file);

@@ -14,6 +14,7 @@ const base: BatchWizardState = {
   fileName: "batch.csv",
   parseError: null,
   validatedRows: [],
+  hasParsedCurrentFile: false,
 };
 
 const validRow = {
