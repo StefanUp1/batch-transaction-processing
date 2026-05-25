@@ -15,8 +15,8 @@ const BatchTransferModal = lazy(
 );
 
 export function HomePage() {
-  const [batchModalOpen, setBatchModalOpen] = useState(false);
   const { transactions, sortBy, sortOrder, setSort } = useTransactions();
+  const [batchModalOpen, setBatchModalOpen] = useState(false);
 
   const sortedTransactions = useMemo(
     () => sortTransactions(transactions, sortBy, sortOrder),
@@ -60,7 +60,7 @@ export function HomePage() {
         </Typography>
 
         {batchModalOpen && (
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={null}>
             <BatchTransferModal open onClose={() => setBatchModalOpen(false)} />
           </Suspense>
         )}

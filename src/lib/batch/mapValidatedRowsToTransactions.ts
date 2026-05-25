@@ -1,7 +1,9 @@
 import { CSV_HEADERS, type ValidatedRow } from "@/types/batchDomain";
 import type { Transaction } from "@/types/transaction";
 
-export function mapValidatedRowsToTransactions(rows: ValidatedRow[]): Transaction[] {
+export function mapValidatedRowsToTransactions(
+  rows: ValidatedRow[],
+): Transaction[] {
   return rows
     .filter((row) => row.isValid)
     .map((row) => ({

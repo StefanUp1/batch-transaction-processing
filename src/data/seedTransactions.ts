@@ -32,6 +32,6 @@ export const seedTransactions: Transaction[] = [
     accountNumber: "000-444555666-04",
     accountHolderName: "Emily Davis",
     amount: 1200,
-    status: "pending",
+    status: "settled",
   },
 ];

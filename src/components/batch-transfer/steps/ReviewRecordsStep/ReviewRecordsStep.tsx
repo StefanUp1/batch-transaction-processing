@@ -107,7 +107,7 @@ export function ReviewRecordsStep({
   return (
     <>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Batch &quot;{batchTransferName}&quot; · {fileName} · {totalRows}{" "}
+        Batch "{batchTransferName}"" · {fileName} · {totalRows}{" "}
         {totalRows === 1 ? "record" : "records"}
       </Typography>
       <TableContainer component={Paper} variant="outlined">

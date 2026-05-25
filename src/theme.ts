@@ -7,5 +7,9 @@ export const appTheme = createTheme({
       default: "#F4F6FA",
       paper: "#FFFFFF",
     },
+    warning: {
+      main: "#EAB308",
+      contrastText: "#FFFFFF",
+    },
   },
 });

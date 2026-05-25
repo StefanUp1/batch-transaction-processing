@@ -31,15 +31,15 @@ export default function BatchTransferModal({
   open,
   onClose,
 }: BatchTransferModalProps) {
-  const { state, dispatch } = useBatchWizardReducer();
-  const [isParsing, setIsParsing] = useState(false);
   const { addTransactions } = useTransactions();
+  const { state: wizardState, dispatch } = useBatchWizardReducer();
+  const [isParsing, setIsParsing] = useState(false);
 
-  const isNextDisabled = !canAdvance(state) || isParsing;
+  const isNextDisabled = !canAdvance(wizardState) || isParsing;
 
   const summary = useMemo(
-    () => computeBatchSummary(state.validatedRows),
-    [state.validatedRows],
+    () => computeBatchSummary(wizardState.validatedRows),
+    [wizardState.validatedRows],
   );
   const isSubmitDisabled = summary.count === 0;
 
@@ -50,19 +50,19 @@ export default function BatchTransferModal({
   };
 
   const handleNext = async () => {
-    if (state.step === 1) {
-      if (!canAdvance(state) || !state.file || isParsing) {
+    if (wizardState.step === 1) {
+      if (!canAdvance(wizardState) || !wizardState.file || isParsing) {
         return;
       }
 
-      if (state.hasParsedCurrentFile) {
+      if (wizardState.hasParsedCurrentFile) {
         dispatch({ type: "SET_STEP", step: 2 });
         return;
       }
 
       setIsParsing(true);
       try {
-        const { rows, fileError } = await parseBatchCsv(state.file);
+        const { rows, fileError } = await parseBatchCsv(wizardState.file);
         dispatch({
           type: "PARSE_COMPLETED",
           parseError: fileError ?? null,
@@ -81,50 +81,58 @@ export default function BatchTransferModal({
       return;
     }
 
-    if (state.step < 3) {
-      dispatch({ type: "SET_STEP", step: (state.step + 1) as WizardStep });
+    if (wizardState.step < 3) {
+      dispatch({
+        type: "SET_STEP",
+        step: (wizardState.step + 1) as WizardStep,
+      });
     }
   };
 
   const handleBack = () => {
-    if (state.step > 1) {
-      dispatch({ type: "SET_STEP", step: (state.step - 1) as WizardStep });
+    if (wizardState.step > 1) {
+      dispatch({
+        type: "SET_STEP",
+        step: (wizardState.step - 1) as WizardStep,
+      });
     }
   };
 
   const handleSubmit = () => {
     if (isSubmitDisabled) return;
-    const transactions = mapValidatedRowsToTransactions(state.validatedRows);
+    const transactions = mapValidatedRowsToTransactions(
+      wizardState.validatedRows,
+    );
     addTransactions(transactions);
     handleClose();
   };
 
   const renderStepContent = () => {
-    switch (state.step) {
+    switch (wizardState.step) {
       case 1:
         return (
           <TransferDetailsStep
-            batchTransferName={state.batchTransferName}
-            approver={state.approver}
-            fileName={state.fileName}
+            batchTransferName={wizardState.batchTransferName}
+            approver={wizardState.approver}
+            fileName={wizardState.fileName}
             dispatch={dispatch}
           />
         );
       case 2:
         return (
           <ReviewRecordsStep
-            batchTransferName={state.batchTransferName}
-            fileName={state.fileName}
-            validatedRows={state.validatedRows}
-            parseError={state.parseError}
+            batchTransferName={wizardState.batchTransferName}
+            fileName={wizardState.fileName}
+            validatedRows={wizardState.validatedRows}
+            parseError={wizardState.parseError}
           />
         );
       case 3:
         return (
           <SummaryStep
-            batchTransferName={state.batchTransferName}
-            approver={state.approver}
-            fileName={state.fileName}
+            batchTransferName={wizardState.batchTransferName}
+            approver={wizardState.approver}
+            fileName={wizardState.fileName}
             summary={summary}
           />
         );
@@ -143,7 +151,7 @@ export default function BatchTransferModal({
     >
       <DialogTitle id="batch-transfer-title">Batch Transfer</DialogTitle>
       <DialogContent>
-        <Stepper activeStep={state.step - 1} sx={{ mb: 3 }}>
+        <Stepper activeStep={wizardState.step - 1} sx={{ mb: 3 }}>
           {STEPS.map((label) => (
             <Step key={label}>
               <StepLabel>{label}</StepLabel>
@@ -152,7 +160,7 @@ export default function BatchTransferModal({
         </Stepper>
         {renderStepContent()}
         <WizardActions
-          step={state.step}
+          step={wizardState.step}
           onCancel={handleClose}
           onBack={handleBack}
           onNext={handleNext}

@@ -5,6 +5,7 @@ const CANONICAL_BY_LOWER = new Map<string, CsvHeader>(
 );
 
 function toCanonicalHeader(header: string): CsvHeader | null {
+  // Accept harmless header variations like extra spaces or different casing.
   return CANONICAL_BY_LOWER.get(header.trim().toLowerCase()) ?? null;
 }
 
@@ -24,6 +25,7 @@ export function normalizeCsvRow(
   row: Record<string, string>,
   fields: string[],
 ): Record<CsvHeader, string> {
+  // Pre-fill every required column so downstream code can safely read known keys.
   const normalized = Object.fromEntries(
     REQUIRED_CSV_HEADERS.map((h) => [h, ""]),
   ) as Record<CsvHeader, string>;
@@ -31,6 +33,7 @@ export function normalizeCsvRow(
   for (const field of fields) {
     const canonical = toCanonicalHeader(field);
     if (canonical) {
+      // Ignore unknown columns and store only the canonical header names we care about.
       normalized[canonical] = (row[field] ?? "").trim();
     }
   }

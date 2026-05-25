@@ -1,8 +1,4 @@
-import type {
-  SortColumn,
-  SortOrder,
-  Transaction,
-} from "@/types/transaction";
+import type { SortColumn, SortOrder, Transaction } from "@/types/transaction";
 
 const STATUS_ORDER = { failed: 0, pending: 1, settled: 2 } as const;
 

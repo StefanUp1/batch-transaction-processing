@@ -15,6 +15,7 @@ export function parseBatchCsvText(csvText: string): ParseBatchCsvResult {
     return { rows: [], fileError: "CSV file is empty" };
   }
 
+  // Let PapaParse split the file into named columns before we validate our domain rules.
   const result = Papa.parse<Record<string, string>>(trimmed, {
     header: true,
     skipEmptyLines: true,
@@ -22,10 +23,14 @@ export function parseBatchCsvText(csvText: string): ParseBatchCsvResult {
   });
 
   if (result.errors.length > 0) {
-    return { rows: [], fileError: result.errors[0]?.message ?? "Failed to parse CSV" };
+    return {
+      rows: [],
+      fileError: result.errors[0]?.message ?? "Failed to parse CSV",
+    };
   }
 
   const fields = result.meta.fields ?? [];
+  // Fail fast on missing required columns so row-level validation can assume a stable shape.
   const headerError = validateCsvHeaders(fields);
   if (headerError) {
     return { rows: [], fileError: headerError };
@@ -37,6 +42,7 @@ export function parseBatchCsvText(csvText: string): ParseBatchCsvResult {
 
   const rows: ParsedCsvRow[] = result.data.map((row, index) => ({
     rowIndex: index + 1,
+    // Normalize header casing and whitespace once so later validation reads canonical keys.
     raw: normalizeCsvRow(row, fields),
   }));
 

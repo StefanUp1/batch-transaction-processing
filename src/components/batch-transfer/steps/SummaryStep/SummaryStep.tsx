@@ -24,11 +24,17 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SummaryStep({ batchTransferName, approver, fileName, summary }: SummaryStepProps) {
+export function SummaryStep({
+  batchTransferName,
+  approver,
+  fileName,
+  summary,
+}: SummaryStepProps) {
   return (
     <Stack spacing={3} aria-label="Batch summary">
       <Typography variant="body2" color="text.secondary">
-        Review the details below, then click Submit to add these transfers to the home table.
+        Review the details below, then click Submit to add these transfers to
+        the home table.
       </Typography>
 
       <Paper variant="outlined" sx={{ p: 2 }}>
@@ -40,7 +46,11 @@ export function SummaryStep({ batchTransferName, approver, fileName, summary }: 
       </Paper>
 
       <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack direction="row" spacing={3} divider={<Divider orientation="vertical" flexItem />}>
+        <Stack
+          direction="row"
+          spacing={3}
+          divider={<Divider orientation="vertical" flexItem />}
+        >
           <Field label="Records" value={summary.count.toString()} />
           <Field label="Total" value={formatCurrency(summary.total)} />
           <Field label="Average" value={formatCurrency(summary.average)} />

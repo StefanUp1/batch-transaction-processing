@@ -8,7 +8,7 @@ import { appTheme } from "@/theme";
 function App() {
   return (
     <ThemeProvider theme={appTheme}>
-      <CssBaseline />
+      <CssBaseline /> {/* This is MUI global CSS reset */}
       <TransactionProvider>
         <HomePage />
       </TransactionProvider>

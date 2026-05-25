@@ -4,13 +4,14 @@ import type { FieldErrors } from "@/types/batchDomain";
 
 import { isValidCalendarDate } from "./isValidCalendarDate";
 
-export interface RawRowFields {
+interface RawRowFields {
   transactionDate: string;
   accountNumber: string;
   accountHolderName: string;
   amount: string;
 }
 
+// Validate raw CSV strings first; values are converted to typed data only after they pass.
 const transactionRowSchema = z.object({
   transactionDate: z
     .string()
@@ -51,6 +52,7 @@ export function validateTransactionRow(fields: RawRowFields): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of result.error.issues) {
     const field = issue.path[0] as keyof FieldErrors;
+    // Keep only the first error per field, so same field do not get multiple error messages.
     if (field && !errors[field]) {
       errors[field] = issue.message;
     }

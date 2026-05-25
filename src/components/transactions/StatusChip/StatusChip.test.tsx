@@ -13,6 +13,8 @@ describe("StatusChip", () => {
       <StatusChip status="failed" errorMessage="Insufficient funds" />,
     );
     await user.hover(screen.getByText("Failed"));
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Insufficient funds");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Insufficient funds",
+    );
   });
 });

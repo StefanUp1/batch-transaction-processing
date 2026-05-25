@@ -21,7 +21,9 @@ describe("BatchTransferModal", () => {
     expect(screen.getByText("John Doe")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /next/i }));
-    expect(within(screen.getByLabelText(/batch summary/i)).getByText("Q1 Payroll")).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText(/batch summary/i)).getByText("Q1 Payroll"),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /submit/i }));
 
@@ -41,7 +43,9 @@ describe("BatchTransferModal", () => {
     });
     await user.click(screen.getByRole("button", { name: /next/i }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent(/missing required columns/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /missing required columns/i,
+    );
     expect(screen.getByRole("button", { name: /next/i })).toBeDisabled();
   });
 
